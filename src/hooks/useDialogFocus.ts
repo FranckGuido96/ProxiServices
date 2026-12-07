@@ -7,9 +7,15 @@ const FOCUSABLE_SELECTOR =
 /**
  * Gestion du focus d'une fenêtre modale : le focus entre dans la fenêtre à l'ouverture,
  * Tab reste à l'intérieur, Échap ferme, et le focus revient au déclencheur à la fermeture.
+ * Si le déclencheur a disparu de la page entre-temps (par exemple parce que l'action confirmée
+ * l'a retiré de la liste), le focus va sur `fallbackRef` quand il est fourni.
  * À utiliser dans un composant monté seulement quand la fenêtre est ouverte.
  */
-export function useDialogFocus(containerRef: RefObject<HTMLElement | null>, onClose: () => void) {
+export function useDialogFocus(
+  containerRef: RefObject<HTMLElement | null>,
+  onClose: () => void,
+  fallbackRef?: RefObject<HTMLElement | null>
+) {
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -58,7 +64,11 @@ export function useDialogFocus(containerRef: RefObject<HTMLElement | null>, onCl
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      trigger?.focus();
+      if (trigger?.isConnected) {
+        trigger.focus();
+      } else {
+        fallbackRef?.current?.focus();
+      }
     };
-  }, [containerRef]);
+  }, [containerRef, fallbackRef]);
 }
