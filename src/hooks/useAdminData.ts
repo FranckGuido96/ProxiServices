@@ -6,6 +6,7 @@ import {
   AdminReport,
   AdminReview,
   AdminStats,
+  AdminSuspensionRecord,
 } from '../types/admin';
 import {
   initialActivity,
@@ -26,8 +27,11 @@ export function useAdminData() {
   const [reports, setReports] = useState<AdminReport[]>(initialReports);
   const [categories, setCategories] = useState<AdminCategory[]>(initialCategories);
   const [activity, setActivity] = useState<AdminActivity[]>(initialActivity);
+  // Historique des suspensions : contrairement au journal d'activité, il n'est pas limité à 20 entrées
+  const [suspensionHistory, setSuspensionHistory] = useState<AdminSuspensionRecord[]>([]);
   const activityCounter = useRef(0);
   const categoryCounter = useRef(0);
+  const suspensionCounter = useRef(0);
 
   const logActivity = (text: string) => {
     activityCounter.current += 1;
@@ -58,6 +62,16 @@ export function useAdminData() {
     const provider = providers.find((p) => p.id === id);
     if (!provider) return;
     updateProvider(id, { status: 'suspended', statusReason: reason });
+    // Le motif est gardé dans l'historique : la réactivation efface seulement le motif courant du profil
+    suspensionCounter.current += 1;
+    const record: AdminSuspensionRecord = {
+      id: `susp-${suspensionCounter.current}`,
+      providerId: id,
+      providerName: provider.name,
+      reason,
+      suspendedAt: new Date().toISOString(),
+    };
+    setSuspensionHistory((prev) => [record, ...prev]);
     // Suspendre un profil clôt ses signalements encore ouverts
     setReports((prev) => prev.map((r) => (r.providerId === id && r.status === 'open' ? { ...r, status: 'suspended' } : r)));
     logActivity(`Profil de ${provider.name} suspendu`);
@@ -174,6 +188,7 @@ export function useAdminData() {
     categories,
     categoryProviderCounts,
     activity,
+    suspensionHistory,
     stats,
     approveProvider,
     rejectProvider,

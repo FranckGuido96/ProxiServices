@@ -59,6 +59,16 @@ export interface AdminActivity {
   time: string;
 }
 
+// Trace d'une suspension, conservée même après la réactivation du profil
+export interface AdminSuspensionRecord {
+  id: string;
+  providerId: string;
+  providerName: string;
+  reason: string;
+  // Instant de la suspension, au format ISO
+  suspendedAt: string;
+}
+
 export interface AdminStats {
   activeProviders: number;
   pendingProviders: number;

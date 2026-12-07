@@ -1,4 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 interface ReasonDialogProps {
@@ -7,6 +8,8 @@ interface ReasonDialogProps {
   label: string;
   confirmLabel: string;
   minLength?: number;
+  // Où remettre le focus si le bouton qui a ouvert la fenêtre n'existe plus après la confirmation
+  returnFocusRef?: RefObject<HTMLElement | null>;
   onConfirm: (reason: string) => void;
   onClose: () => void;
 }
@@ -19,6 +22,7 @@ export const ReasonDialog: React.FC<ReasonDialogProps> = ({
   label,
   confirmLabel,
   minLength = 5,
+  returnFocusRef,
   onConfirm,
   onClose,
 }) => {
@@ -29,7 +33,7 @@ export const ReasonDialog: React.FC<ReasonDialogProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const [reason, setReason] = useState('');
   const [showError, setShowError] = useState(false);
-  useDialogFocus(dialogRef, onClose);
+  useDialogFocus(dialogRef, onClose, returnFocusRef);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

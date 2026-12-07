@@ -75,7 +75,7 @@ export const CategoryDialog: React.FC<CategoryDialogProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-surface dark:bg-[#1A1A1E] border border-border dark:border-white/10 rounded-2xl p-5 shadow-2xl w-full max-w-sm outline-none"
+        className="bg-surface dark:bg-[#1A1A1E] border border-border dark:border-white/10 rounded-2xl p-5 shadow-2xl w-full max-w-sm max-h-[90vh] overflow-y-auto outline-none"
       >
         <form onSubmit={handleSubmit} noValidate>
           <h3 id={titleId} className="text-sm font-bold text-text dark:text-white mb-4">

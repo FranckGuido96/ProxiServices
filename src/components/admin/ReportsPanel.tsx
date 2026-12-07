@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { AdminReport, ReportReason, ReportStatus } from '../../types/admin';
 import { formatDate } from '../../utils/format';
@@ -35,6 +35,8 @@ const OUTCOME_LABELS: Record<Exclude<ReportStatus, 'open'>, string> = {
 export const ReportsPanel: React.FC<ReportsPanelProps> = ({ reports, onIgnore, onWarn, onSuspend }) => {
   const [filter, setFilter] = useState<ReportFilter>('open');
   const [suspendTarget, setSuspendTarget] = useState<AdminReport | null>(null);
+  // Cible de repli du focus : après une suspension, le bouton « Suspendre » quitte la liste des ouverts
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const openCounts = useMemo(
     () =>
@@ -53,7 +55,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ reports, onIgnore, o
     .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
 
   return (
-    <div className="space-y-3">
+    <div ref={panelRef} tabIndex={-1} className="space-y-3 outline-none">
       <FilterChips<ReportFilter>
         label="Filtrer les signalements par statut"
         options={[
@@ -93,7 +95,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ reports, onIgnore, o
                 {report.status === 'open' && openOnProvider >= REVIEW_THRESHOLD && (
                   <p className="flex items-start gap-1.5 mt-2.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-[#2A1D08] border border-amber-300 dark:border-amber-500/30 rounded-xl p-2.5 leading-snug">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
-                    {openOnProvider} signalements ouverts : profil mis en révision
+                    {openOnProvider} signalements ouverts : seuil de révision atteint
                   </p>
                 )}
 
@@ -141,6 +143,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ reports, onIgnore, o
           description="Le profil ne sera plus proposé aux clients et ses signalements ouverts seront clos. Indiquez le motif : il sera conservé dans l'historique."
           label="Motif"
           confirmLabel="Suspendre le profil"
+          returnFocusRef={panelRef}
           onConfirm={(reason) => {
             onSuspend(suspendTarget.providerId, reason);
             setSuspendTarget(null);
