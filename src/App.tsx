@@ -12,6 +12,7 @@ import BecomeProviderStep1 from './pages/BecomeProviderStep1';
 import BecomeProviderStep2 from './pages/BecomeProviderStep2';
 import BecomeProviderStep3 from './pages/BecomeProviderStep3';
 import ProviderDashboard from './pages/ProviderDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 
 function App() {
   return (
@@ -33,6 +34,8 @@ function App() {
           <Route path="/devenir-prestataire" element={<BecomeProviderStep1 />} />
           <Route path="/devenir-prestataire/activite" element={<BecomeProviderStep2 />} />
           <Route path="/devenir-prestataire/portfolio" element={<BecomeProviderStep3 />} />
+          {/* Back-office : aucun lien dans l'interface publique */}
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </FavoritesProvider>
     </BrowserRouter>
